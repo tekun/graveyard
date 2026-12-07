@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:18,850
+Here is one strategy for Solana launch tokens: buy the moment a token graduates from pump dot fun, and sell ninety minutes later. Backtest it, and you get plus 314 percent per trade. Run it on every token, and you lose 41 percent. Same rule. Same days. This video is about the difference.
+
+2
+00:00:19,150 --> 00:00:39,130
+Most backtests start from tokens you can still look up. On pump dot fun, almost every token dies within hours, so it never makes it into that list. Of 5,915 tokens that graduated between mid-October and early December, only 76 are listed as coins on CoinGecko today. Testing on them is testing on the winners.
+
+3
+00:00:39,430 --> 00:01:01,260
+Graveyard keeps the dead. Our own recorder captured every token at graduation, with its price every few seconds for the next ninety minutes. That is one and a half million price points. Then the CoinGecko on-chain API, tokens multi, thirty tokens per call, tells us where each token is today: price, liquidity, volume, and whether it has a coin listing.
+
+4
+00:01:01,560 --> 00:01:18,010
+Four simple strategies. Buy and hold, take-profit and stop, momentum, and buying the dip. Every one of them loses money on the full set of tokens. Every one of them looks like a winner when you only test the survivors. We split the period into two halves, and the pattern holds in both.
+
+5
+00:01:18,310 --> 00:01:29,049
+It is open source. Add your own rule as one Python function, run one command, and you get both numbers side by side: what your backtest says, and what the market actually did.
+
+6
+00:01:29,349 --> 00:01:41,700
+If your launch-token strategy only works on tokens that still exist, it does not work. Graveyard, at tekun dot github dot io slash graveyard. Data from CoinGecko. Not financial advice.

@@ -7,7 +7,16 @@ Graveyard keeps the dead. Our own collector recorded **every** pump.fun token at
 (left the bonding curve for an AMM pool), with prices for the next 90 minutes. Each backtest runs on the full set
 and, side by side, on the "survivor" sets you would get from today's data.
 
-**Live page:** https://tekun.github.io/graveyard/
+**Live page:** https://tekun.github.io/graveyard/ · **Strategy Lab:** https://tekun.github.io/graveyard/lab.html
+
+## Strategy Lab (new, 8 Dec)
+
+Write your own launch rule (entry minute, "only if up/down X%", take-profit, stop, max hold, cost per side) and the page
+runs it in your browser on all 5,915 tokens and on each survivor set, plus an earlier-half / later-half check.
+No server, no wallet, no sign-up. The data file is 91 one-minute bars (close/low/high) per token, 3.2 MB.
+The Lab reproduces `engine.py` exactly for the built-in strategies (e.g. hold: −41.0 % vs +314.1 %).
+
+![Strategy Lab](docs/img/lab.png)
 
 | Buy at graduation, sell after 90 min | tokens | avg trade | winners |
 |---|---|---|---|
@@ -23,6 +32,7 @@ Same rule, same costs, same days. Only the test universe changes, and the sign f
 - `data/tokens.parquet` — one row per token: symbol, launchpad, graduation time, liquidity and holders at detection, dev share.
 - `data/today_snapshot.csv.gz` — where every token is today, from the CoinGecko on-chain API.
 - `graveyard/engine.py` — four example strategies and four test universes; costs 2 % per side.
+- `graveyard/lab.py` + `docs/lab.html` — the in-browser Strategy Lab (minute bars; stop assumed before take-profit inside a minute).
 
 ## Run it
 
@@ -31,6 +41,7 @@ pip install pandas pyarrow
 python -m graveyard table                 # the bias table
 python -m graveyard split                 # same table for the first and second half of the period
 python -m graveyard page                  # rebuild docs/index.html
+python -m graveyard lab                   # rebuild docs/data/lab.bin for the Strategy Lab
 python -m graveyard snapshot <recorder.db> # re-measure every token with CoinGecko (public API, ~200 calls)
 ```
 

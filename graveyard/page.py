@@ -37,6 +37,7 @@ def build(snapshot="data/today_snapshot.csv.gz", out="docs"):
 <div class=card><div class=lbl>Same strategy, tested only on tokens CoinGecko lists today</div><div class="v pos">{pct(bias['mean'])}</div><div class=lbl>{bias.n:,} tokens · {bias.win:.0%} winners</div></div></div>
 <p>Same rule, same costs, same days. The only difference is which tokens are in the test. {bias.n:,} of {nob.n:,} graduated tokens ({alive_share:.1%}) made it onto CoinGecko's coin list.
 Any backtest that starts from "tokens that exist today" is testing the {alive_share:.1%}, and its sign flips.</p>
+<p><a href="lab.html" style="display:inline-block;background:#8ab4ff;color:#0f1115;padding:9px 14px;border-radius:7px;font-weight:600;text-decoration:none">Open the Strategy Lab →</a> <span class=note>Write your own entry/exit rule and run it on all {nob.n:,} tokens and on the survivors, in your browser.</span></p>
 <h2>Four strategies, four test universes</h2><p class=note>Average return per trade after {e.COST_PER_SIDE:.0%} cost per side. Stops and take-profits are assumed to fill at the level (optimistic on thin pools).</p>
 {''.join(secs)}
 <h2>Data</h2><p>{nob.n:,} pump.fun tokens recorded by our own collector at graduation ({first} – {last}), with price every few seconds for the first 90 minutes: <code>data/paths.parquet</code>, <code>data/tokens.parquet</code>.

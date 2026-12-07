@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Graveyard Strategy Lab: test your launch rule on the tokens that died too</title>
+<style>body{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#0f1115;color:#e8e6e3}
+main{max-width:980px;margin:0 auto;padding:28px 20px}h1{font-size:28px;margin:0 0 4px}.sub,.note{color:#a7a39d}.note{font-size:13px}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px;background:#181b21;border:1px solid #2a2e36;border-radius:10px;padding:16px;margin:18px 0}
+label{font-size:13px;color:#a7a39d;display:block}input,select{width:100%;box-sizing:border-box;background:#0f1115;color:#e8e6e3;border:1px solid #2a2e36;border-radius:6px;padding:6px 8px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}button{background:#2a2e36;color:#e8e6e3;border:1px solid #3a3f49;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}button.go{background:#8ab4ff;color:#0f1115;border:0;font-weight:600}
+.big{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}.card{flex:1;min-width:230px;background:#181b21;border:1px solid #2a2e36;border-radius:10px;padding:16px}.card .v{font-size:36px;font-weight:700}
+.neg{color:#ff7a6b}.pos{color:#6fd39a}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 8px;border-bottom:1px solid #2a2e36;text-align:right}td:first-child,th:first-child{text-align:left}a{color:#8ab4ff}code{background:#181b21;padding:1px 5px;border-radius:4px}
+#verdict{font-size:18px;margin:10px 0}</style></head><body><main>
+<h1>Graveyard Strategy Lab</h1>
+<p class=sub>Write a launch-token rule. It runs right here, in your browser, on <b id=ntok>…</b> graduated pump.fun tokens, including every one that died. Then it runs again on only the tokens that still exist today, which is what most backtests secretly do.</p>
+<form id=f onsubmit="run();return false">
+<div><label>Enter at minute after graduation</label><input id=E type=number min=0 max=60 value=0></div>
+<div><label>Only enter if price since graduation is</label><select id=cond><option value=any>anything</option><option value=up>up at least X%</option><option value=down>down at least X%</option></select></div>
+<div><label>X (%)</label><input id=X type=number min=0 max=1000 value=20></div>
+<div><label>Take profit at +% (0 = none)</label><input id=TP type=number min=0 max=5000 value=0></div>
+<div><label>Stop loss at −% (0 = none)</label><input id=SL type=number min=0 max=99 value=0></div>
+<div><label>Hold at most (minutes)</label><input id=HOLD type=number min=1 max=90 value=90></div>
+<div><label>Cost per side: fees + slippage (%)</label><input id=COST type=number min=0 max=20 step=0.5 value=2></div>
+<div><label>&nbsp;</label><button class=go>Run on all tokens</button></div>
+</form>
+<div class=row>Presets:
+<button onclick="preset(0,'any',0,0,0,90)">Buy at graduation, hold</button>
+<button onclick="preset(0,'any',0,100,50,90)">+100% TP / −50% stop</button>
+<button onclick="preset(10,'up',20,0,30,80)">Momentum after 10 min</button>
+<button onclick="preset(30,'down',50,50,0,60)">Dip buy at 30 min</button>
+<button onclick="preset(2,'any',0,30,15,20)">Quick scalp</button></div>
+<div id=verdict></div>
+<div class=big><div class=card><div class=lbl>Average trade, every token (honest test)</div><div id=vAll class=v>…</div><div id=nAll class=note></div></div>
+<div class=card><div class=lbl>Same rule, only tokens CoinGecko lists today</div><div id=vSurv class=v>…</div><div id=nSurv class=note></div></div></div>
+<table id=tab></table>
+<h2 style="font-size:19px;margin-top:28px">Out-of-sample check (all tokens)</h2><table id=split></table>
+<p class=note>How it works: each token is stored as 91 one-minute bars (close, low, high) from graduation to minute 90, from our own collector. Entry fills at the close of the entry minute. Inside a minute, if both the stop and the take-profit could have been hit, the stop is assumed first (conservative). Stops and take-profits fill exactly at their level, which is optimistic on thin pools. "Today" status comes from the CoinGecko on-chain API, fetched <span id=fetched></span>. A token with no trades in a minute keeps its last price. Results are averages per trade, not a portfolio, and are not financial advice. <a href="./">Back to the study</a> · <a href="https://github.com/tekun/graveyard">source</a></p>
+</main><script>
+let D=null,M=null;const $=i=>document.getElementById(i);
+const pct=x=>(x>=0?'+':'')+(100*x).toFixed(1)+'%';
+function preset(e,c,x,tp,sl,h){$('E').value=e;$('cond').value=c;$('X').value=x;$('TP').value=tp;$('SL').value=sl;$('HOLD').value=h;run()}
+async function load(){M=await (await fetch('data/lab_meta.json')).json();const b=await (await fetch('data/lab.bin')).arrayBuffer();
+ const n=M.n,k=M.minutes;D={C:new Int16Array(b,0,n*k),L:new Int16Array(b,2*n*k,n*k),H:new Int16Array(b,4*n*k,n*k),F:new Uint8Array(b,6*n*k,n)};
+ D.late=new Uint8Array(n);M.half.forEach(i=>D.late[i]=1);$('ntok').textContent=n.toLocaleString();$('fetched').textContent=M.fetched;run()}
+function sim(){const n=M.n,k=M.minutes,s=M.scale,E=+$('E').value,cond=$('cond').value,X=+$('X').value/100,TP=+$('TP').value/100,SL=+$('SL').value/100,
+ H=Math.min(90,E+ +$('HOLD').value),c=+$('COST').value/100,r=new Float64Array(n).fill(NaN),lnTP=TP>0?Math.log(1+TP):Infinity,lnSL=SL>0?Math.log(1-SL):-Infinity;
+ for(let i=0;i<n;i++){const o=i*k,pe=D.C[o+E]/s,ch=Math.exp(pe)-1;
+  if(cond==='up'&&ch<X)continue;if(cond==='down'&&ch>-X)continue;
+  let lr=null;for(let m=E+1;m<=H;m++){if(D.L[o+m]/s-pe<=lnSL){lr=lnSL;break}if(D.H[o+m]/s-pe>=lnTP){lr=lnTP;break}}
+  if(lr===null)lr=D.C[o+H]/s-pe;r[i]=Math.exp(lr)*(1-c)*(1-c)-1}return r}
+function stats(r,keep){const a=[];for(let i=0;i<r.length;i++)if(!isNaN(r[i])&&keep(i))a.push(r[i]);if(!a.length)return null;
+ a.sort((x,y)=>x-y);const mean=a.reduce((p,q)=>p+q,0)/a.length;return{n:a.length,mean,med:a[a.length>>1],win:a.filter(x=>x>0).length/a.length,worst:a[0],best:a[a.length-1]}}
+function row(name,s){if(!s)return`<tr><td>${name}</td><td colspan=5>no trades</td></tr>`;
+ return`<tr><td>${name}</td><td>${s.n.toLocaleString()}</td><td class=${s.mean>0?'pos':'neg'}>${pct(s.mean)}</td><td>${pct(s.med)}</td><td>${(100*s.win).toFixed(0)}%</td><td>${pct(s.worst)} / ${pct(s.best)}</td></tr>`}
+function run(){if(!D)return;const r=sim(),F=D.F,fl=M.flags;
+ const all=stats(r,()=>1),tr=stats(r,i=>F[i]&fl.traded),lq=stats(r,i=>F[i]&fl.liq10k),ls=stats(r,i=>F[i]&fl.listed);
+ const hd='<tr><th>Tested on</th><th>trades</th><th>avg trade</th><th>median</th><th>win rate</th><th>worst / best</th></tr>';
+ $('tab').innerHTML=hd+row('Every graduated token (no bias)',all)+row('Only tokens still trading today',tr)+row('Only tokens with $10k+ liquidity today',lq)+row('Only tokens CoinGecko lists today',ls);
+ $('split').innerHTML=hd+row('Earlier half of launches',stats(r,i=>!D.late[i]))+row('Later half of launches',stats(r,i=>D.late[i]));
+ const show=(v,nEl,s)=>{$(v).textContent=s?pct(s.mean):'—';$(v).className='v '+(s&&s.mean>0?'pos':'neg');$(nEl).textContent=s?`${s.n.toLocaleString()} trades · ${(100*s.win).toFixed(0)}% winners`:'no trades'};
+ show('vAll','nAll',all);show('vSurv','nSurv',ls);
+ let v='';if(all&&ls){const gap=ls.mean-all.mean;v=all.mean<0&&ls.mean>0?`<b class=neg>Sign flip.</b> This rule loses ${pct(all.mean)} per trade on every token, but looks like ${pct(ls.mean)} if you only test survivors.`:
+  `Survivor-only testing changes the average trade by <b>${gap>=0?'+':''}${(100*gap).toFixed(1)} points</b> (${pct(all.mean)} → ${pct(ls.mean)}).`}
+ $('verdict').innerHTML=v}
+load();</script></body></html>

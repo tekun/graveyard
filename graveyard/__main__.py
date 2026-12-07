@@ -2,6 +2,7 @@
   python -m graveyard table [--snapshot data/today_snapshot.csv.gz]   survivorship-bias table for the built-in strategies
   python -m graveyard split                                         same, split by graduation date (first half vs second half)
   python -m graveyard page                                          write docs/index.html + docs/data/bias.json
+  python -m graveyard lab                                           write docs/data/lab.bin + lab_meta.json for docs/lab.html
   python -m graveyard snapshot <recorder.db>                        re-measure every token with CoinGecko today
 """
 import argparse, json, os, sys
@@ -29,13 +30,15 @@ def cmd_split(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["table", "split", "page", "snapshot"]); ap.add_argument("db", nargs="?")
+    ap.add_argument("cmd", choices=["table", "split", "page", "snapshot", "lab"]); ap.add_argument("db", nargs="?")
     ap.add_argument("--snapshot", default="data/today_snapshot.csv.gz")
     a = ap.parse_args()
     if a.cmd == "table": cmd_table(a)
     elif a.cmd == "split": cmd_split(a)
     elif a.cmd == "snapshot":
         from .snapshot import run; run(a.db)
+    elif a.cmd == "lab":
+        from .lab import build; build(a.snapshot)
     elif a.cmd == "page":
         from .page import build; build(a.snapshot)
 if __name__ == "__main__": main()
