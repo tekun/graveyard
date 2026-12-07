@@ -1,6 +1,0 @@
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s0.mp4'
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s1.mp4'
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s2.mp4'
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s3.mp4'
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s4.mp4'
-file 'C:\Users\Administrator\bounty_lab\longtail\graveyard\video\work\s5.mp4'
