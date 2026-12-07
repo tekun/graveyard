@@ -1,0 +1,146 @@
+[
+ {
+  "strategy":"Buy at graduation, hold 90 min",
+  "universe":"Every graduated token (no bias)",
+  "n":5915,
+  "mean":-0.4104192702,
+  "median":-0.8499146659,
+  "win":0.128317836,
+  "total_100usd":-100.0
+ },
+ {
+  "strategy":"Buy at graduation, hold 90 min",
+  "universe":"Only tokens still trading today (24h volume > 0)",
+  "n":1582,
+  "mean":0.3382346141,
+  "median":-0.5568467709,
+  "win":0.3072060683,
+  "total_100usd":-100.0
+ },
+ {
+  "strategy":"Buy at graduation, hold 90 min",
+  "universe":"Only tokens with $10k+ liquidity today",
+  "n":98,
+  "mean":3.1751253706,
+  "median":0.392031644,
+  "win":0.6224489796,
+  "total_100usd":57.6498192376
+ },
+ {
+  "strategy":"Buy at graduation, hold 90 min",
+  "universe":"Only tokens CoinGecko lists as coins today",
+  "n":76,
+  "mean":3.1405119689,
+  "median":1.0407814058,
+  "win":0.7763157895,
+  "total_100usd":108.3674410039
+ },
+ {
+  "strategy":"Buy at graduation, +100% take-profit \/ -50% stop",
+  "universe":"Every graduated token (no bias)",
+  "n":5915,
+  "mean":-0.1211791846,
+  "median":-0.5198,
+  "win":0.2764158918,
+  "total_100usd":-100.0
+ },
+ {
+  "strategy":"Buy at graduation, +100% take-profit \/ -50% stop",
+  "universe":"Only tokens still trading today (24h volume > 0)",
+  "n":1582,
+  "mean":0.0820311188,
+  "median":-0.5198,
+  "win":0.4203539823,
+  "total_100usd":-13.1394676262
+ },
+ {
+  "strategy":"Buy at graduation, +100% take-profit \/ -50% stop",
+  "universe":"Only tokens with $10k+ liquidity today",
+  "n":98,
+  "mean":0.3116308594,
+  "median":0.9208,
+  "win":0.612244898,
+  "total_100usd":10.3688289986
+ },
+ {
+  "strategy":"Buy at graduation, +100% take-profit \/ -50% stop",
+  "universe":"Only tokens CoinGecko lists as coins today",
+  "n":76,
+  "mean":0.4437661071,
+  "median":0.9208,
+  "win":0.6842105263,
+  "total_100usd":23.0909108102
+ },
+ {
+  "strategy":"Momentum: buy at 10 min if +20%, -30% stop",
+  "universe":"Every graduated token (no bias)",
+  "n":1534,
+  "mean":-0.1363224513,
+  "median":-0.32772,
+  "win":0.1016949153,
+  "total_100usd":-24.1746364404
+ },
+ {
+  "strategy":"Momentum: buy at 10 min if +20%, -30% stop",
+  "universe":"Only tokens still trading today (24h volume > 0)",
+  "n":648,
+  "mean":0.047358948,
+  "median":-0.32772,
+  "win":0.1759259259,
+  "total_100usd":-15.846764608
+ },
+ {
+  "strategy":"Momentum: buy at 10 min if +20%, -30% stop",
+  "universe":"Only tokens with $10k+ liquidity today",
+  "n":56,
+  "mean":0.9481177212,
+  "median":-0.32772,
+  "win":0.4107142857,
+  "total_100usd":20.2367031735
+ },
+ {
+  "strategy":"Momentum: buy at 10 min if +20%, -30% stop",
+  "universe":"Only tokens CoinGecko lists as coins today",
+  "n":53,
+  "mean":0.8714425396,
+  "median":-0.32772,
+  "win":0.4150943396,
+  "total_100usd":17.4664377356
+ },
+ {
+  "strategy":"Dip buy: buy at 30 min if -50%, +50% take-profit",
+  "universe":"Every graduated token (no bias)",
+  "n":3606,
+  "mean":-0.1238210426,
+  "median":-0.1170026221,
+  "win":0.2301719357,
+  "total_100usd":-100.0
+ },
+ {
+  "strategy":"Dip buy: buy at 30 min if -50%, +50% take-profit",
+  "universe":"Only tokens still trading today (24h volume > 0)",
+  "n":558,
+  "mean":-0.109809829,
+  "median":-0.155754413,
+  "win":0.3172043011,
+  "total_100usd":-21.2639921803
+ },
+ {
+  "strategy":"Dip buy: buy at 30 min if -50%, +50% take-profit",
+  "universe":"Only tokens with $10k+ liquidity today",
+  "n":15,
+  "mean":0.04746548,
+  "median":-0.0223235889,
+  "win":0.4,
+  "total_100usd":-0.9333917067
+ },
+ {
+  "strategy":"Dip buy: buy at 30 min if -50%, +50% take-profit",
+  "universe":"Only tokens CoinGecko lists as coins today",
+  "n":8,
+  "mean":0.3486418216,
+  "median":0.4406,
+  "win":0.875,
+  "total_100usd":31.7480164917
+ }
+]
