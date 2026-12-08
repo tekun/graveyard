@@ -28,9 +28,10 @@ Same rule, same costs, same days. Only the test universe changes, and the sign f
 
 ## What's in the box
 
-- `data/paths.parquet` — mint, minutes since first observation, price (USD), pool liquidity (USD): 1.57 M rows.
+- `data/paths.parquet` — mint, minutes since first observation, price (in SOL per token), pool liquidity: 1.57 M rows.
 - `data/tokens.parquet` — one row per token: symbol, launchpad, graduation time, liquidity and holders at detection, dev share.
 - `data/today_snapshot.csv.gz` — where every token is today, from the CoinGecko on-chain API.
+- `data/after90.csv.gz` — graduation pool, minute-90 / day-7 / day-30 / today prices (USD), liquidity and 24 h volume for 150 tokens (`graveyard/after90.py`).
 - `graveyard/engine.py` — four example strategies and four test universes; costs 2 % per side.
 - `graveyard/lab.py` + `docs/lab.html` — the in-browser Strategy Lab (minute bars; stop assumed before take-profit inside a minute).
 
@@ -42,20 +43,46 @@ python -m graveyard table                 # the bias table
 python -m graveyard split                 # same table for the first and second half of the period
 python -m graveyard page                  # rebuild docs/index.html
 python -m graveyard lab                   # rebuild docs/data/lab.bin for the Strategy Lab
+python -m graveyard after90               # CoinGecko pools + daily OHLCV after minute 90 (~300 calls, cached)
 python -m graveyard snapshot <recorder.db> # re-measure every token with CoinGecko (public API, ~200 calls)
 ```
 
 Add a strategy: write `fn(t_minutes, prices) -> (entry_index or None, return)` and put it in `STRATEGIES`.
 
+## After minute 90 (new, 8 Dec)
+
+Our recorder stops at minute 90, so we asked CoinGecko what happened next: for all 76 CoinGecko-listed tokens and a random
+sample of 74 other graduated tokens (stratified by graduation week), the graduation pool and its daily candles from launch to today.
+Return = USD price later vs USD price at minute 90, no costs.
+
+| Held from minute 90 until | CoinGecko-listed: median | lost 90 %+ | Random sample: median | lost 90 %+ |
+|---|---|---|---|---|
+| day 7 | −75.7 % (n=70) | 14 % | −46.5 % (n=65) | 17 % |
+| day 30 | −92.0 % (n=44) | 61 % | −68.6 % (n=38) | 26 % |
+| today (8 Dec) | −84.3 % (n=76) | 45 % | −69.7 % (n=71) | 25 % |
+
+The survivors did their running inside the first 90 minutes: held on from there, only 18 % of them are above their
+minute-90 price today. "Survivor" means "still has a CoinGecko page", not "still worth what it was". SOL itself fell about
+35 % (median) over the same spans, so part of every USD loss is SOL. 74 % of the sample had no trade in the last 24 h (stale prices,
+losses understated); 3 sample tokens had no pool on CoinGecko. Day 30 only exists for tokens launched 30+ days ago.
+
 ## How CoinGecko is used
 
-`/networks/solana/tokens/multi/{addresses}` (30 mints per call) gives each token's price, reserve, 24 h volume and
-whether it has a CoinGecko coin id today. Those fields define the "survivor" universes. Set `COINGECKO_API_KEY` to use a
-paid plan; without it the free public on-chain API is used (slower).
+All calls go to the CoinGecko on-chain (GeckoTerminal) API, network `solana`:
+
+- `/networks/solana/tokens/multi/{addresses}` (30 mints per call): each token's price, reserve, 24 h volume and whether it
+  has a CoinGecko coin id today. Those fields define the "survivor" universes.
+- `/networks/solana/tokens/{mint}/pools`: the PumpSwap pool each token graduated into (pool created closest to graduation),
+  its liquidity, 24 h volume and today's price.
+- `/networks/solana/pools/{pool}/ohlcv/day?token={mint}&currency=usd`: daily candles from launch to today (day 7 / day 30 prices).
+- `/networks/solana/pools/{SOL-USDC pool}/ohlcv/hour`: SOL/USD by the hour, to turn our SOL-denominated minute-90 price into USD.
+
+Responses are cached in `cache/graveyard.db`; the public API is called at most ~9 times a minute with back-off on HTTP 429.
+Set `COINGECKO_API_KEY` to use a paid plan; without it the free public on-chain API is used (slower).
 
 ## Limits — read before quoting a number
 
-- Prices cover the first 90 minutes after detection (median ~30 s after graduation). Strategies that hold longer are out of scope.
+- Tick prices cover the first 90 minutes after detection (median ~30 s after graduation). Strategies that hold longer are out of scope; the "After minute 90" table uses CoinGecko daily candles for 150 tokens only.
 - Stops and take-profits are assumed to fill at their level. On thin pools real fills are worse, so the no-bias numbers are, if anything, optimistic.
 - The period is mid-October to early December 2026. A different market can give different averages; the gap between universes is the point.
 - Not financial advice. None of the example strategies made money on the full set of tokens.
